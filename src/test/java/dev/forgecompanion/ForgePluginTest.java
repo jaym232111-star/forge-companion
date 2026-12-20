@@ -130,4 +130,36 @@ public class ForgePluginTest
             p.dispose();
         });
     }
+
+    @Test
+    public void hubDescriptorMatchesEntryPoint() throws Exception
+    {
+        var properties = new java.util.Properties();
+        try (var reader = java.nio.file.Files.newBufferedReader(java.nio.file.Path.of("runelite-plugin.properties")))
+        {
+            properties.load(reader);
+        }
+        assertEquals(ForgePlugin.class.getName(), properties.getProperty("plugins"));
+        assertEquals("standard", properties.getProperty("build"));
+        assertEquals("Forge Companion", properties.getProperty("displayName"));
+        assertFalse(properties.getProperty("author").isBlank());
+        try (var input = java.nio.file.Files.newInputStream(java.nio.file.Path.of("icon.png")))
+        {
+            var icon = javax.imageio.ImageIO.read(input);
+            assertNotNull(icon);
+            assertTrue(icon.getWidth() <= 48 && icon.getHeight() <= 72);
+        }
+    }
+
+    @Test
+    public void snapshotFieldsAreExplicit()
+    {
+        JsonObject root = new JsonParser().parse(fixture().snapshot(100)).getAsJsonObject();
+        assertEquals(java.util.Set.of("source", "schemaVersion", "rsn", "timestamp",
+            "skills", "quests", "bank"), root.keySet());
+        for (var item : root.getAsJsonObject("bank").getAsJsonArray("items"))
+        {
+            assertEquals(java.util.Set.of("id", "quantity"), item.getAsJsonObject().keySet());
+        }
+    }
 }

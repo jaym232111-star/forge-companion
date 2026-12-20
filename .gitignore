@@ -7,3 +7,9 @@ out/
 latest.json
 *.local
 .DS_Store
+bank.json
+quests.json
+.env
+.env.*
+.hs_err_pid*
+hs_err_pid*.log

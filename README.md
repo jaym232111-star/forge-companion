@@ -1,6 +1,6 @@
 # Forge Companion
 
-A free RuneLite sidebar for players planning the next bank trip. Development build 0.1.0. Independent fan project. No Plugin Hub approval or Jagex endorsement is implied.
+A free RuneLite sidebar for turning bank supplies into a plan, checking open offers and timing field runs. Development build 0.1.0. Independent fan project. No Plugin Hub approval or Jagex endorsement is implied.
 
 ![Plan preview](docs/plan.png) ![Exchange preview](docs/offers.png) ![Run timers](docs/runs.png)
 
@@ -28,6 +28,17 @@ Run `./gradlew clean test jar preview` for the automated checks and synthetic sc
 4. Enable **Save after banking** only if you want later updates. Bank closes queue a local save, at most once every five minutes. Manual saves have a 30-second cooldown. The Forge browser tab checks the selected file every 15 seconds while Ironman is visible. Reloading ends the link. A different player requires a fresh preview.
 
 The plugin works without Forge desktop or any paid service. It makes no network requests. Saving shares your display name, base levels, XP, timestamps, quest states and quantities for a fixed set of planner item IDs. See PlannerScope.java for the allowlist. No chat, world, location, credentials, account hash, GE orders, equipment or unrelated bank items are included. The local file is plain text. Do not publish it. Each save replaces the previous character's file. To stop, uncheck automatic saves, unlink the browser and delete the file if desired. Use Remove imports in Forge to clear the browser's bank and quest snapshot separately. Item images and Hiscores in the separate desktop app use their own online services.
+
+## Release checks
+
+Run the tests with the Gradle wrapper. The snapshot test uses an isolated test home. Never attach a real snapshot, account configuration or login details to a bug report.
+
+Before submitting a new version, verify these actions in a development client.
+
+- Confirm all three tabs render after login. Open and close a bank and check a recipe count by hand.
+- Inspect an existing GE offer without changing it. Check the remaining buy cost.
+- Start and clear a field timer. Check that switching accounts or hopping clears the prior session.
+- Save a snapshot, inspect the scoped output, then verify that auto-save stays off until explicitly enabled. Check the cooldown and disable the plugin to confirm the sidebar is removed.
 
 ## Distribution
 
