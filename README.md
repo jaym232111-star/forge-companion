@@ -1,6 +1,10 @@
 # Forge Companion
 
-A free RuneLite sidebar for turning bank supplies into a plan, checking open offers and timing field runs. Development build 0.1.0. Independent fan project. No Plugin Hub approval or Jagex endorsement is implied.
+[Install free from the RuneLite Plugin Hub](https://runelite.net/plugin-hub/show/forge-companion) · Independent fan project, unaffiliated with Jagex.
+
+**How many steel bars can you make before you run out of coal?** Open your bank to check supplies for steel bars, prayer potions and unpowered orbs. Switch tabs to review GE fills or start a birdhouse timer.
+
+In RuneLite, open **Configuration → Plugin Hub**, search **Forge Companion** by **jaym232111-star** and select **Install**. No separate account, subscription or manual JAR download is required.
 
 ![Plan preview](docs/plan.png) ![Exchange preview](docs/offers.png) ![Run timers](docs/runs.png)
 
