@@ -1,0 +1,40 @@
+plugins {
+    id 'java'
+}
+group = 'dev.forgecompanion'
+version = '0.1.0'
+
+repositories {
+    maven {
+        url = 'https://repo.runelite.net'
+        content { includeGroupByRegex('net\\.runelite.*') }
+    }
+    mavenCentral()
+}
+def rl = providers.gradleProperty('runeLiteVersion').getOrElse('1.13.10')
+dependencies {
+    compileOnly "net.runelite:client:$rl"
+    testImplementation "net.runelite:client:$rl"
+    testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly "net.runelite:jshell:$rl"
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release.set(11)
+    options.encoding = 'UTF-8'
+}
+tasks.register('run', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.forgecompanion.ForgePluginTest'
+    jvmArgs '-ea'
+    args '--developer-mode'
+}
+tasks.register('preview', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.forgecompanion.Preview'
+    jvmArgs '-Djava.awt.headless=true'
+}
+
+test {
+    systemProperty 'user.home', layout.buildDirectory.dir('test-home').get().asFile.absolutePath
+    systemProperty 'java.awt.headless', 'true'
+}
