@@ -58,7 +58,8 @@ public class ForgePlugin extends Plugin
     private boolean writing;
     private String syncPlayer;
     private boolean savePending;
-    private long lastAutoAttempt;
+    // Keep this across relogs and toggles. A new client also waits a full hour.
+    private long autoCooldownStart = System.nanoTime();
     private volatile int generation;
 
     @Override
@@ -68,7 +69,6 @@ public class ForgePlugin extends Plugin
             enabled -> clientThread.invokeLater(() -> {
                 syncPlayer = enabled && current != null ? current.name : null;
                 savePending = false;
-                lastAutoAttempt = 0;
             }));
         nav = NavigationButton.builder()
             .tooltip("Forge Companion")
@@ -107,7 +107,6 @@ public class ForgePlugin extends Plugin
         lastWrite = 0;
         syncPlayer = null;
         savePending = false;
-        lastAutoAttempt = 0;
         update(null, null);
     }
 
@@ -161,6 +160,11 @@ public class ForgePlugin extends Plugin
         }
     }
 
+    static boolean autoSaveDue(long startNanos, long nowNanos)
+    {
+        return nowNanos - startNanos >= java.util.concurrent.TimeUnit.HOURS.toNanos(1);
+    }
+
     @Subscribe
     public void onGameTick(GameTick event)
     {
@@ -182,11 +186,11 @@ public class ForgePlugin extends Plugin
         {
             collect(name, false);
         }
-        long now = System.currentTimeMillis();
+        long nowNanos = System.nanoTime();
         if (savePending && !writing && name.equals(syncPlayer) && current.bankSeen
-            && now - Math.max(lastAutoAttempt, lastWrite) >= 300000)
+            && autoSaveDue(autoCooldownStart, nowNanos))
         {
-            lastAutoAttempt = now;
+            autoCooldownStart = nowNanos;
             savePending = false;
             exportNow();
         }
@@ -322,6 +326,7 @@ public class ForgePlugin extends Plugin
                 if (success)
                 {
                     lastWrite = now;
+                    autoCooldownStart = System.nanoTime();
                 }
                 update(current, success ? "Saved latest.json for " + captured.name :
                     "Save failed. Check file access and retry.");

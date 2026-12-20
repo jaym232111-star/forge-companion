@@ -259,7 +259,7 @@ final class ForgePanel extends PluginPanel
             }
         }
         content.add(auto);
-        note(content, "Optional this session. Saves on bank close, at most once every 5 minutes.", MUTED);
+        note(content, "Bank closes queue a save. Waits one hour after startup or any save.", MUTED);
         content.add(Box.createVerticalStrut(7));
         JButton publish = button("Save Forge snapshot", save);
         publish.setEnabled(data.bankSeen);

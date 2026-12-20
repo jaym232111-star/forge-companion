@@ -19,6 +19,17 @@ public class ForgePluginTest
         RuneLite.main(args);
     }
 
+    @Test
+    public void automaticSavesWaitAFullHour()
+    {
+        long start = 987654321L;
+        long hour = 3_600_000_000_000L;
+        assertFalse(ForgePlugin.autoSaveDue(start, start + hour / 12));
+        assertFalse(ForgePlugin.autoSaveDue(start, start + hour - 1));
+        assertTrue(ForgePlugin.autoSaveDue(start, start + hour));
+        assertFalse(ForgePlugin.autoSaveDue(start + hour, start + hour + 1));
+    }
+
     static ForgeData fixture()
     {
         ForgeData d = new ForgeData("Forge Demo");
