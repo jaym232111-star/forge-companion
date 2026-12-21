@@ -131,7 +131,7 @@ public class ForgePluginTest
         javax.swing.SwingUtilities.invokeAndWait(() -> {
             ForgePanel p = new ForgePanel(new net.runelite.client.game.SkillIconManager(), () -> {}, v -> {});
             p.refresh(fixture(), null);
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 5; i++)
             {
                 p.showView(i);
                 assertEquals(225, p.getPreferredSize().width);

@@ -13,6 +13,9 @@ import net.runelite.api.Skill;
 final class ForgeData
 {
     final String name;
+    // Sidebar only. Never added to the snapshot.
+    final Map<String, String> unlocks = new LinkedHashMap<>();
+    final Map<Integer, Integer> supplies = new LinkedHashMap<>();
     final Map<Integer, Integer> bank = new LinkedHashMap<>();
     final Map<String, String> quests = new LinkedHashMap<>();
     final Map<Skill, Integer> levels = new LinkedHashMap<>();

@@ -35,11 +35,12 @@ import net.runelite.client.util.Filepath;
 @PluginDescriptor(
     name = "Forge Companion",
     internalName = "forge-companion",
-    description = "Review supplies, track exchange offers and time field runs",
+    description = "Compare training methods, inspect GE spreads and track supplies, offers and runs",
     tags = {"ironman", "bank", "timers", "exchange"}
 )
 public class ForgePlugin extends Plugin
 {
+    @Inject private okhttp3.OkHttpClient http;
     @Inject private Client client;
     @Inject private ClientThread clientThread;
     @Inject private ClientToolbar toolbar;
@@ -70,6 +71,7 @@ public class ForgePlugin extends Plugin
                 syncPlayer = enabled && current != null ? current.name : null;
                 savePending = false;
             }));
+        panel.journal.connect(http, executor, itemManager);
         nav = NavigationButton.builder()
             .tooltip("Forge Companion")
             .icon(ForgePanel.anvil())
@@ -217,6 +219,10 @@ public class ForgePlugin extends Plugin
         {
             for (Quest quest : Quest.values())
             {
+                if (Journal.EXTRA.contains(quest.getName()))
+                {
+                    next.unlocks.put(quest.getName(), quest.getState(client).name());
+                }
                 if (PlannerScope.QUESTS.contains(quest.getName()))
                 {
                     next.quests.put(quest.getName(), quest.getState(client).name());
@@ -227,6 +233,7 @@ public class ForgePlugin extends Plugin
         else
         {
             next.quests.putAll(current.quests);
+            next.unlocks.putAll(current.unlocks);
         }
         ItemContainer container = client.getItemContainer(InventoryID.BANK);
         if (bankDirty && container != null)
@@ -236,6 +243,10 @@ public class ForgePlugin extends Plugin
                 if (item != null && item.getId() > 0 && item.getQuantity() > 0)
                 {
                     next.add(item.getId(), item.getQuantity());
+                    if (Journal.MATERIALS.containsKey(item.getId()))
+                    {
+                        next.supplies.put(item.getId(), item.getQuantity());
+                    }
                 }
             }
             next.bankSeen = true;
@@ -244,6 +255,7 @@ public class ForgePlugin extends Plugin
         else if (current != null)
         {
             next.bank.putAll(current.bank);
+            next.supplies.putAll(current.supplies);
             next.bankSeen = current.bankSeen;
             next.bankAt = current.bankAt;
         }

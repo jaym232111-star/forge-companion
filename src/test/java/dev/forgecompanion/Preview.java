@@ -33,7 +33,10 @@ public final class Preview
         SwingUtilities.invokeAndWait(() -> {
             ForgePanel panel = new ForgePanel(new SkillIconManager(), () -> {}, enabled -> {});
             panel.refresh(model, null);
-            for (int i = 0; i < 3; i++)
+            model.levels.put(net.runelite.api.Skill.CONSTRUCTION, 80);
+            model.experience.put(net.runelite.api.Skill.CONSTRUCTION, net.runelite.api.Experience.getXpForLevel(80));
+            panel.journal.market = JournalTest.example(System.currentTimeMillis() / 1000);
+            for (int i = 0; i < 5; i++)
             {
                 panel.showView(i);
                 panel.setSize(225, panel.getPreferredSize().height);

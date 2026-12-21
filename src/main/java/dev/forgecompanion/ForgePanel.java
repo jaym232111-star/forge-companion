@@ -26,24 +26,25 @@ import net.runelite.client.ui.PluginPanel;
 final class ForgePanel extends PluginPanel
 {
     private static final Color INK = new Color(0x211c19);
-    private static final Color OAK = new Color(0x3c322a);
-    private static final Color GOLD = new Color(0xffce73);
-    private static final Color PAPER = new Color(0xf2e5ce);
-    private static final Color MUTED = new Color(0xc6b497);
-    private static final Color LEAF = new Color(0xb9e18b);
+    static final Color OAK = new Color(0x3c322a);
+    static final Color GOLD = new Color(0xffce73);
+    static final Color PAPER = new Color(0xf2e5ce);
+    static final Color MUTED = new Color(0xc6b497);
+    static final Color LEAF = new Color(0xb9e18b);
     private static final String[] RUNS = {"Birdhouses", "Giant seaweed", "Herb run", "Miscellania"};
     private static final int[] MINUTES = {50, 40, 80, 1440};
     private final long[] ends = new long[RUNS.length];
     private final JLabel[] countdown = new JLabel[RUNS.length];
-    private final JButton[] tabs = new JButton[3];
-    private final JPanel content = column(INK);
+    final Journal journal = new Journal(this);
+    private final JButton[] tabs = new JButton[5];
+    final JPanel content = column(INK);
     private final JLabel user = text("Waiting for login", MUTED, 12);
     private final Timer ticker = new Timer(1000, event -> tick());
     private final SkillIconManager icons;
     private final Runnable save;
     private final JCheckBox auto = new JCheckBox("Save after banking");
-    private ForgeData data;
-    private int view;
+    ForgeData data;
+    int view;
     private String message = "";
 
     ForgePanel(SkillIconManager icons, Runnable save, Consumer<Boolean> sync)
@@ -66,16 +67,21 @@ final class ForgePanel extends PluginPanel
         top.add(user);
         top.add(Box.createVerticalStrut(10));
         JPanel strip = new JPanel(new GridLayout(1, 3, 3, 0));
+        JPanel books = new JPanel(new GridLayout(1, 2, 3, 0));
+        books.setAlignmentX(LEFT_ALIGNMENT);
+        books.setBackground(INK);
         strip.setBackground(INK);
         strip.setAlignmentX(LEFT_ALIGNMENT);
-        String[] labels = {"Plan", "Offers", "Runs"};
+        String[] labels = {"Plan", "Offers", "Runs", "Train", "Merch"};
         for (int i = 0; i < labels.length; i++)
         {
             final int index = i;
             tabs[i] = button(labels[i], () -> showView(index));
-            strip.add(tabs[i]);
+            (i < 3 ? strip : books).add(tabs[i]);
         }
         top.add(strip);
+        top.add(Box.createVerticalStrut(3));
+        top.add(books);
         top.add(Box.createVerticalStrut(10));
         add(top, BorderLayout.NORTH);
         add(content, BorderLayout.CENTER);
@@ -122,7 +128,7 @@ final class ForgePanel extends PluginPanel
         return panel;
     }
 
-    private static JButton button(String label, Runnable action)
+    static JButton button(String label, Runnable action)
     {
         JButton b = new JButton(label);
         b.setForeground(PAPER);
@@ -141,7 +147,7 @@ final class ForgePanel extends PluginPanel
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    private static void note(JPanel parent, String value, Color color)
+    static void note(JPanel parent, String value, Color color)
     {
         JLabel desc = text("<html><div style='width:133px'>" + safe(value) + "</div></html>", color, 11);
         desc.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
@@ -149,7 +155,7 @@ final class ForgePanel extends PluginPanel
         parent.add(desc);
     }
 
-    private JPanel card(String title, Skill skill)
+    JPanel card(String title, Skill skill)
     {
         JPanel block = column(OAK);
         block.setBorder(BorderFactory.createCompoundBorder(
@@ -172,6 +178,7 @@ final class ForgePanel extends PluginPanel
         {
             message = "";
             auto.setSelected(false);
+            journal.reset();
             tabs[2].setText("Runs");
             java.util.Arrays.fill(ends, 0);
             java.util.Arrays.fill(countdown, null);
@@ -183,6 +190,7 @@ final class ForgePanel extends PluginPanel
             message = status;
         }
         user.setText(data == null ? "Waiting for login" : data.name + "  •  " + data.levels.size() + " skills");
+        if (view >= 3 && next != null && journal.rendered) return;
         if (view != 2 || next == null || countdown[0] == null)
         {
             showView(view);
@@ -192,6 +200,7 @@ final class ForgePanel extends PluginPanel
     void showView(int index)
     {
         view = index;
+        journal.rendered = false;
         content.removeAll();
         for (int i = 0; i < tabs.length; i++)
         {
@@ -200,7 +209,7 @@ final class ForgePanel extends PluginPanel
         }
         if (data == null)
         {
-            note(card("Your field journal", null), "Log in, then open your bank to see matching supplies. Nothing is sent online.", PAPER);
+            note(card("Your field journal", null), "Log in, then open your bank to see matching supplies. Wiki prices are optional.", PAPER);
         }
         else if (view == 0)
         {
@@ -209,6 +218,10 @@ final class ForgePanel extends PluginPanel
         else if (view == 1)
         {
             offers();
+        }
+        else if (view >= 3)
+        {
+            journal.draw();
         }
         else
         {
@@ -351,6 +364,7 @@ final class ForgePanel extends PluginPanel
 
     void dispose()
     {
+        journal.reset();
         ticker.stop();
     }
 }
